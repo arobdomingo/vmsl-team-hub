@@ -9,7 +9,7 @@ type StandingsTableProps = {
 
 export default function StandingsTable({ pool, year, division, highlightTeam }: StandingsTableProps) {
     return <>
-        <p className="text-xs text-gray-600 mb-3 md:hidden">Scroll the table horizontally to see all statistics.</p>
+        <p className="text-xs text-gray-600 mb-3 md:hidden">Scroll sideways for more stats.</p>
         <div className="table-scroll" tabIndex={0} role="region" aria-label="Scrollable division standings">
             <table>
                 <caption className="sr-only">

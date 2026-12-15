@@ -144,7 +144,7 @@ function TeamHub(){
                                 state={{ highlightTeam: data.team_name }}
                                 className="text-sm text-blue-600 hover:underline mb-2"
                             >
-                                View Full Table
+                                Full standings
                             </Link>
                         </div>
 
@@ -221,12 +221,12 @@ function TeamHub(){
                         <div className="space-y-6">
                             
                             <div className="rounded-lg border bg-white p-6">
-                                <h2 className="text-xl font-semibold text-center">Upcoming Fixture</h2>
+                                <h2 className="text-xl font-semibold text-center">Next match</h2>
                                 <Link
                                     to={`/team/${year}/${division}/${teamSlug}/schedule`}
                                     className="text-sm text-blue-600 hover:underline"
                                 >
-                                    View Full Schedule
+                                    Full schedule
                                 </Link>
 
                                 {data.upcoming_fixture && <Difficulty data={analysis.data} />}
@@ -238,7 +238,7 @@ function TeamHub(){
                                         </div>
 
                                         <div>
-                                            <div className="text-gray-500">Territory</div>
+                                            <div className="text-gray-500">Venue</div>
                                             <div className="text-lg font-semibold">
                                                 {data.upcoming_fixture.is_home ? "Home" : "Away"}
                                             </div>
@@ -300,7 +300,7 @@ function TeamHub(){
                                         state={ { selectedTeam: data.team_name } }
                                         className="text-sm text-blue-600 hover:underline"
                                     >
-                                        View division list
+                                        Division leaders
                                     </Link>
                                 </div>
 
@@ -347,14 +347,14 @@ function TeamHub(){
 
                             <div className="rounded-lg border bg-white p-6">
                                 <div className="flex items-center justify-between mb-4">
-                                    <h2 className="text-xl font-semibold">Goal Data</h2>
+                                    <h2 className="text-xl font-semibold">Goal statistics</h2>
 
                                     <Link
                                         to={`/team/${year}/${division}/${teamSlug}/goals`}
                                         state= {{ selectedTeam: data.team_name}}
                                         className="text-sm text-blue-600 hover:underline"
                                     >
-                                            View Goal Data
+                                            View goal statistics
                                     </Link>
                                 </div>
 
@@ -380,7 +380,7 @@ function TeamHub(){
                                     </div>
 
                                     <div className="rounded-md border bg-gray-50 p-4">
-                                        <div className="text-sm text-gray-500">Goals Difference</div>
+                                        <div className="text-sm text-gray-500">Goal difference</div>
                                             <div className="mt-1 text-2xl font-bold tabular-nums">
                                                 {data.standings.standing.goal_diff}
                                             </div>
@@ -400,7 +400,7 @@ function TeamHub(){
                                         state={{ selectedTeam: data.team_name }}
                                         className="text-sm text-blue-600 hover:underline"
                                     >
-                                        View division list
+                                        Division leaders
                                     </Link>
                                 </div>
 
@@ -449,7 +449,7 @@ function TeamHub(){
                                     state={{ selectedTeam: data.team_name }}
                                     className="text-sm text-blue-600 hover:underline"
                                     >
-                                    View division list
+                                    Division leaders
                                     </Link>
                                 </div>
 
