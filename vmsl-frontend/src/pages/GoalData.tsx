@@ -60,7 +60,7 @@ function GoalData() {
         <div className="space-y-4">
             {/* Header */}
             <div className="flex items-center justify-between">
-                <h1 className="text-2xl font-semibold">Goal Data Dashboard</h1>
+                <h1 className="text-2xl font-semibold">Goal statistics</h1>
                 <div className="text-sm text-gray-600">
                     {year} • Division {division}
                     {selectedTeam ? ` • ${selectedTeam}` : ""}
@@ -71,7 +71,7 @@ function GoalData() {
                         to={`/team/${year}/${division}/${teamSlug}`}
                         className="text-sm text-blue-600 hover:underline"
                     >
-                        Back to Team hub
+                        Back to Team Hub
                     </Link>
                 )}
             </div>
@@ -106,7 +106,7 @@ function GoalData() {
                         </div>
 
                         <div className="rounded-lg border bg-white p-4">
-                            <div className="text-sm text-gray-500">Goals Difference</div>
+                            <div className="text-sm text-gray-500">Goal difference</div>
                             <div className="mt-1 text-2xl font-bold tabular-nums">{selectedRow.goal_diff}</div>
                             <div className="mt-1 text-sm text-gray-600 tabular-nums">
                                 {selectedRow.gd_per_game.toFixed(2)} / game
@@ -201,7 +201,7 @@ function GoalData() {
                         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                             {/* Insights */}
                             <div className="rounded-lg border bg-white p-6 space-y-4">
-                                <h2 className="text-xl font-semibold">Team Insights</h2>
+                                <h2 className="text-xl font-semibold">Match stats</h2>
 
                                 <div className="grid grid-cols-1 gap-3 text-sm">
                                     <div className="rounded-md border bg-gray-50 p-3">
@@ -255,7 +255,7 @@ function GoalData() {
 
                             {/* Trend */}
                             <div className="rounded-lg border bg-white p-6 space-y-3">
-                                <h2 className="text-xl font-semibold"> Goal Difference Trend</h2>
+                                <h2 className="text-xl font-semibold"> Goal difference by match</h2>
                                 <GoalTrend points={data.insights.trend} />
 
                                 <div className="rounded-md border bg-gray-50 p-3 max-h-[320px] overflow-auto">

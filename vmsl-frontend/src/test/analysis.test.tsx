@@ -18,7 +18,7 @@ it('shows empty venue splits and fetches a selected head-to-head comparison', as
     expect(screen.getByText('No completed away fixtures.')).toBeInTheDocument();
     expect(fetch).not.toHaveBeenCalled();
     await userEvent.selectOptions(screen.getByLabelText('Compare with'),'b');
-    expect(await screen.findByText('No completed meetings in the available schedule.')).toBeInTheDocument();
+    expect(await screen.findByText('No results between these teams this season.')).toBeInTheDocument();
     expect(fetch.mock.calls.length).toBe(1);
 });
 

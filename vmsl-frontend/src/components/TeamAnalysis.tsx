@@ -10,7 +10,7 @@ export function Difficulty({ data }: { data: Analysis | null }) {
     return <details className="mt-3 rounded-md border bg-gray-50 p-3 text-sm">
         <summary className="cursor-pointer font-semibold">Fixture difficulty: {difficulty.label}</summary>
         {difficulty.opponent_ppg != null && <span> · {rate(difficulty.opponent_ppg)} opponent PPG ({difficulty.opponent_games} played)</span>}
-        <p className="mt-1 text-xs text-gray-600">Current pool points per game: High ≥ 2, Medium ≥ 1, Low &lt; 1. A descriptive indicator, not a prediction. Unavailable for unplayed teams or other pools.</p>
+        <p className="mt-1 text-xs text-gray-600">Based on opponent points per game: High ≥ 2, Medium ≥ 1, Low &lt; 1. No rating for teams with no games or in another pool. This is not a prediction.</p>
     </details>;
 }
 function Snapshot({ team }: { team: Comparison }) {
@@ -30,7 +30,7 @@ export default function TeamAnalysis({ year, division, teamSlug, data, loading, 
     const selected = params.get('opponent') || '';
     const { data: headToHead, loading: comparing, error: compareError } = useApi<Analysis>(selected ? `/teams/${division}/${teamSlug}/analysis?year=${year}&opponent_slug=${encodeURIComponent(selected)}` : null);
     return <section className="space-y-4" aria-label="Team comparisons">
-        {loading && <LoadingMessage>Loading team analysis…</LoadingMessage>}
+        {loading && <LoadingMessage>Loading team stats…</LoadingMessage>}
         {error && <ErrorMessage message={error} />}
         {data && <>
             <div className="rounded-lg border bg-white p-6">
@@ -48,7 +48,7 @@ export default function TeamAnalysis({ year, division, teamSlug, data, loading, 
                         </div>;
                     })}
                 </div>
-                <p className="mt-3 text-xs text-gray-600">Calculated from available completed fixtures using 3 points for a win and 1 for a draw. Official totals may include adjustments.</p>
+                <p className="mt-3 text-xs text-gray-600">From completed matches: 3 points for a win, 1 for a draw. League adjustments may change official totals.</p>
             </div>
             <div className="rounded-lg border bg-white p-6 space-y-4">
                 <h2 className="text-xl font-semibold">Head to head</h2>
@@ -61,10 +61,10 @@ export default function TeamAnalysis({ year, division, teamSlug, data, loading, 
                 {comparing && <LoadingMessage>Loading comparison…</LoadingMessage>}
                 {compareError && <ErrorMessage message={compareError} />}
                 {headToHead?.opponent && <>
-                    <p className="text-xs text-gray-600">Season ending {year} · Division {division} · Same-season records only. Form runs oldest to newest; pool positions are not a combined ranking.</p>
+                    <p className="text-xs text-gray-600">Season ending {year} · Division {division} · This season only. Form is shown oldest first. Positions are within each pool.</p>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4"><Snapshot team={headToHead.team} /><Snapshot team={headToHead.opponent} /></div>
                     <h3 className="font-semibold">Meetings this season</h3>
-                    {headToHead.meetings.length === 0 ? <p className="text-sm text-gray-600">No completed meetings in the available schedule.</p> : <ul className="divide-y">{headToHead.meetings.map((m,i) => <li key={`${m.date}-${i}`} className="py-3 flex flex-wrap justify-between gap-2 text-sm"><span>{m.date} · {m.is_home ? 'Home' : 'Away'}</span><span className="font-semibold">{m.goals_for}–{m.goals_against} ({m.result})</span></li>)}</ul>}
+                    {headToHead.meetings.length === 0 ? <p className="text-sm text-gray-600">No results between these teams this season.</p> : <ul className="divide-y">{headToHead.meetings.map((m,i) => <li key={`${m.date}-${i}`} className="py-3 flex flex-wrap justify-between gap-2 text-sm"><span>{m.date} · {m.is_home ? 'Home' : 'Away'}</span><span className="font-semibold">{m.goals_for}–{m.goals_against} ({m.result})</span></li>)}</ul>}
                 </>}
             </div>
         </>}

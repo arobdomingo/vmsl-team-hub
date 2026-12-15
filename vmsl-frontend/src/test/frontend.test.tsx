@@ -122,7 +122,7 @@ describe('standings', () => {
         render(<MemoryRouter initialEntries={['/divisions/2027/prem/standings']}><Routes><Route path="/divisions/:year/:division/standings" element={<Standings />} /><Route path="/" element={<p>Picker destination</p>} /></Routes></MemoryRouter>);
         expect(await screen.findByRole('table')).toHaveAccessibleName(/Division prem standings/);
         expect(screen.getByRole('rowheader', { name: 'Test FC' })).toBeInTheDocument();
-        await userEvent.click(screen.getByRole('link', { name: 'Back to team picker' }));
+        await userEvent.click(screen.getByRole('link', { name: 'Find a team' }));
         await waitFor(() => expect(screen.getByText('Picker destination')).toBeInTheDocument());
     });
 });

@@ -39,11 +39,11 @@ function Home(){
         <div className = "space-y-6">
             <div className="hero"><div>
                 <div className="eyebrow mb-4">Vancouver Metro Soccer League</div>
-                <h1 className="text-4xl font-semibold leading-tight">Your club. Every angle.</h1>
+                <h1 className="text-4xl font-semibold leading-tight">Find your team</h1>
                 <p className="mt-2 text-gray-600">
-                    Explore the table, follow your form, and discover the numbers behind your season.
+                    Choose a season, division and team to see results, fixtures and stats.
                 </p>
-            </div><aside className="pitch"><div className="text-xs uppercase tracking-widest text-emerald-300">The local game, in focus</div><div className="mt-4 text-2xl font-semibold">From the touchline<br/>to the table.</div><p className="mt-3 text-sm">Standings · Fixtures · Player leaders</p></aside></div>
+            </div><aside className="pitch"><div className="text-xs uppercase tracking-widest text-emerald-300">Team stats</div><div className="mt-4 text-2xl font-semibold">Standings and results</div><p className="mt-3 text-sm">Fixtures · Goals · Shutouts</p></aside></div>
 
             <div className="rounded-lg border bg-white p-6 space-y-5">
                 {!validYear && <p id="season-error" role="alert">Enter a season ending year from 1900 to 2100.</p>}

@@ -18,9 +18,9 @@ function Standings(){
         <div className="space-y-4">
 
             <div className="flex items-center justify-between">
-                <h1 className="text-2xl font-semibold">Full Table</h1>
+                <h1 className="text-2xl font-semibold">Standings</h1>
                 <Link to="/" className="text-sm text-blue-600 hover:underline">
-                    Back to team picker
+                    Find a team
                 </Link>
             </div>
 

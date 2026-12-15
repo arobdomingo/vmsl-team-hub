@@ -32,11 +32,11 @@ test('picker, standings, fixtures and player pages remain usable across viewport
     await expect(page.getByText('No completed away fixtures.')).toBeVisible();
     await page.getByLabel('Compare with').selectOption('opponent-fc');
     await expect(page.getByRole('heading', { name: 'Meetings this season' })).toBeVisible();
-    await expect(page.getByText('No completed meetings in the available schedule.')).toBeVisible();
+    await expect(page.getByText('No results between these teams this season.')).toBeVisible();
     await expect(page).toHaveURL(/opponent=opponent-fc/);
     expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
     await page.screenshot({ path: `test-results/analysis-${test.info().project.name}.png`, fullPage: true });
-    await page.getByRole('link', { name: 'View Full Table' }).click();
+    await page.getByRole('link', { name: 'Full standings' }).click();
     await expect(page.getByRole('table')).toBeVisible();
     await expect(page.getByRole('rowheader', { name: standing.team_name })).toBeVisible();
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
@@ -46,7 +46,7 @@ test('picker, standings, fixtures and player pages remain usable across viewport
     await page.getByRole('navigation', { name: 'Team pages' }).getByRole('link', { name: 'Fixtures' }).click();
     await expect(page.getByText('No upcoming fixtures.')).toBeVisible();
     await expect(page.getByText('No played matches yet.')).toBeVisible();
-    for (const [link, heading] of [['Scorers', 'Division Scorers'], ['MVPs', 'Division MVPs'], ['Shutouts', 'Division Keeper Shutouts'], ['Goal analytics', 'Goal Data Dashboard']]) {
+    for (const [link, heading] of [['Scorers', 'Division Scorers'], ['MVPs', 'Division MVPs'], ['Shutouts', 'Division Keeper Shutouts'], ['Goals', 'Goal statistics']]) {
         await page.getByRole('navigation', { name: 'Team pages' }).getByRole('link', { name: link, exact: true }).click();
         await expect(page.getByRole('heading', { level: 1 })).toContainText(heading);
         if (link === 'Scorers') {
@@ -57,7 +57,7 @@ test('picker, standings, fixtures and player pages remain usable across viewport
         }
         if (link === 'MVPs') await expect(page.getByText('No players match this search.')).toBeVisible();
         if (link === 'Shutouts') await expect(page.getByText('No keepers match this search.')).toBeVisible();
-        if (link === 'Goal analytics') await expect(page.getByText('No goal statistics published for this team.')).toBeVisible();
+        if (link === 'Goals') await expect(page.getByText('No goal statistics published for this team.')).toBeVisible();
     }
 });
 test('keyboard users can reach the skip link and picker', async ({ page }) => {
