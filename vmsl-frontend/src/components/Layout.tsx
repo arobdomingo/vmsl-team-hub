@@ -16,6 +16,6 @@ export default function Layout() {
             {navigation.state === "loading" && <p role="status">Loading page...</p>}
             <Outlet key={pathname} />
         </main>
-        <div className="mx-auto max-w-7xl px-6"><footer>Data from <a className="underline" href="https://vmslsoccer.com">VMSL</a> · Not affiliated with VMSL · Updates may be delayed</footer></div>
+        <div className="mx-auto max-w-7xl px-6"><footer>VMSL Team Hub · Public data from <a className="underline" href="https://vmslsoccer.com">VMSL</a> · Data may be delayed</footer></div>
     </div>;
 }

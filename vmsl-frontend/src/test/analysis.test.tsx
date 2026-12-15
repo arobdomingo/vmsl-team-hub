@@ -33,3 +33,28 @@ it('rejects malformed analysis rates and accepts zero-game nulls', () => {
     expect(() => validateResponse('/teams/1/a/analysis?year=2027',data)).not.toThrow();
     expect(() => validateResponse('/teams/1/a/analysis?year=2027',{...data,home:{...split,points_per_game:'0'}})).toThrow(/unexpected league data/);
 });
+
+it('switches home/away comparisons between per-game values and totals', async () => {
+    const populated: Analysis = { ...data, home: { ...split, games_played: 2, wins: 1, losses: 1, goals_for: 8, goals_against: 5, clean_sheets: 1, points_per_game: 1.5, gf_per_game: 4, ga_per_game: 2.5 } };
+    render(<MemoryRouter><TeamAnalysis year="2027" division="1" teamSlug="a" data={populated} loading={false} error={null} /></MemoryRouter>);
+    expect(screen.getByText('1.50')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Totals' }));
+    expect(screen.getByText('3')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Goals conceded' }));
+    expect(screen.getByText('5')).toBeInTheDocument();
+    expect(screen.getByText(/Lower is better/)).toBeInTheDocument();
+    expect(screen.getByText('No data')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Goals conceded' })).toHaveAttribute('aria-pressed', 'true');
+});
+
+it('opens and closes a recent result to show the match score and opponent', async () => {
+    const match = { date: '2026-12-01', opponent: 'Other FC', is_home: true, goals_for: 2, goals_against: 0, result: 'W' as const, field: null };
+    vi.stubGlobal('fetch',vi.fn(async () => new Response(JSON.stringify({...data, team: {...team, form: [match]}, opponent: {...team,team_name:'B',team_slug:'b'}}), { status: 200 })));
+    render(<MemoryRouter initialEntries={['/?opponent=b']}><TeamAnalysis year="2027" division="1" teamSlug="a" data={data} loading={false} error={null} /></MemoryRouter>);
+    const badge = await screen.findByRole('button', { name: /Win: 2–0 vs Other FC/ });
+    await userEvent.click(badge);
+    expect(screen.getByText(/Home vs Other FC/)).toBeInTheDocument();
+    expect(badge).toHaveAttribute('aria-pressed', 'true');
+    await userEvent.click(badge);
+    expect(screen.queryByText(/Home vs Other FC/)).not.toBeInTheDocument();
+});

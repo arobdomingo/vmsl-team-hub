@@ -1,3 +1,5 @@
+import { useId, useState } from 'react';
+import MetricComparison from './MetricComparison';
 import { useSearchParams } from 'react-router-dom';
 import { useApi } from '../hooks/useApi';
 import type { TeamAnalysis as Analysis, Comparison } from '../types/analysis';
@@ -14,18 +16,29 @@ export function Difficulty({ data }: { data: Analysis | null }) {
     </details>;
 }
 function Snapshot({ team }: { team: Comparison }) {
+    const [selected, setSelected] = useState<number | null>(null);
+    const detailsId = useId();
+    const match = selected === null ? null : team.form[selected];
+    const resultName = { W: 'Win', D: 'Draw', L: 'Loss' };
     return <div className="rounded-md border p-4 min-w-0">
         <h3 className="font-semibold break-words">{team.team_name}</h3>
-        <p className="text-xs text-gray-600 mb-3">{team.pool_name || 'Division'} · Position {team.position}</p>
-        <dl className="grid grid-cols-3 gap-2 text-sm">
-            {([['Pts/game', team.points_per_game], ['GF/game', team.gf_per_game], ['GA/game', team.ga_per_game]] as const).map(([label, value]) => <div key={label}><dt className="text-xs text-gray-600">{label}</dt><dd className="font-semibold">{rate(value)}</dd></div>)}
-        </dl>
-        <p className="mt-3 text-sm">Last five: {team.form.map(m => m.result).join(' · ') || 'No completed matches'}</p>
+        <p className="text-sm text-gray-600 mt-1">{team.pool_name || 'Division'} · Position {team.position}</p>
+        <p className="text-xs text-gray-600 mt-4 mb-2">Last five · oldest first</p>
+        <div className="flex flex-wrap gap-2" role="group" aria-label={`${team.team_name} recent results`}>
+            {team.form.map((m, index) => <button key={`${m.date}-${index}`} type="button"
+                className={`form-badge form-${m.result || 'unknown'}`} aria-pressed={selected === index} aria-controls={detailsId}
+                aria-label={`${m.result ? resultName[m.result] : 'Unplayed'}: ${m.goals_for}–${m.goals_against} vs ${m.opponent}, ${m.date}`}
+                onClick={() => setSelected(selected === index ? null : index)}>{m.result || '—'}</button>)}
+        </div>
+        {!team.form.length && <p className="text-sm text-gray-600">No completed matches.</p>}
+        {!!team.form.length && !match && <p className="mt-2 text-xs text-gray-600">Select a result for match details.</p>}
+        <div id={detailsId} aria-live="polite">{match && <p className="mt-3 text-sm">{match.date} · {match.is_home ? 'Home' : 'Away'} vs {match.opponent} · <strong>{match.goals_for}–{match.goals_against}</strong></p>}</div>
     </div>;
 }
 export default function TeamAnalysis({ year, division, teamSlug, data, loading, error }: {
     year: string; division: string; teamSlug: string; data: Analysis | null; loading: boolean; error: string | null;
 }) {
+    const [totals, setTotals] = useState(false);
     const [params, setParams] = useSearchParams();
     const selected = params.get('opponent') || '';
     const { data: headToHead, loading: comparing, error: compareError } = useApi<Analysis>(selected ? `/teams/${division}/${teamSlug}/analysis?year=${year}&opponent_slug=${encodeURIComponent(selected)}` : null);
@@ -35,15 +48,29 @@ export default function TeamAnalysis({ year, division, teamSlug, data, loading, 
         {data && <>
             <div className="rounded-lg border bg-white p-6">
                 <h2 className="text-xl font-semibold mb-4">Home &amp; away</h2>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="flex flex-wrap gap-2 mb-4" role="group" aria-label="Home and away values">
+                    <button type="button" className="value-toggle" aria-pressed={!totals} onClick={() => setTotals(false)}>Per game</button>
+                    <button type="button" className="value-toggle" aria-pressed={totals} onClick={() => setTotals(true)}>Totals</button>
+                </div>
+                <MetricComparison label="Home and away" perGame={!totals} sides={(['home', 'away'] as const).map(venue => {
+                    const split = data[venue];
+                    return { name: venue === 'home' ? 'Home' : 'Away', values: {
+                        points: split.games_played ? totals ? split.wins * 3 + split.draws : split.points_per_game : null,
+                        scored: split.games_played ? totals ? split.goals_for : split.gf_per_game : null,
+                        conceded: split.games_played ? totals ? split.goals_against : split.ga_per_game : null,
+                    }};
+                })} />
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-5">
+
                     {(['home', 'away'] as const).map(venue => {
                         const split = data[venue];
                         return <div key={venue} className="rounded-md border p-4">
                             <h3 className="font-semibold capitalize">{venue} <span className="text-sm font-normal text-gray-600">· {split.games_played} played</span></h3>
                             {split.games_played ? <>
-                                <p className="mt-2 text-sm">{split.wins} W · {split.draws} D · {split.losses} L</p>
-                                <dl className="grid grid-cols-3 gap-2 mt-3 text-sm">{([['Pts/game', split.points_per_game], ['GF/game', split.gf_per_game], ['GA/game', split.ga_per_game]] as const).map(([label,value]) => <div key={label}><dt className="text-xs text-gray-600">{label}</dt><dd className="font-bold">{rate(value)}</dd></div>)}</dl>
-                                <p className="mt-3 text-sm">{split.clean_sheets} clean sheets · {split.goals_for} scored · {split.goals_against} conceded</p>
+                                <dl className="record-grid mt-4">
+                                    {([['Wins', split.wins], ['Draws', split.draws], ['Losses', split.losses]] as const).map(([label, count]) => <div key={label}><dt>{label}</dt><dd>{count}</dd></div>)}
+                                </dl>
+                                <p className="mt-4 text-sm text-gray-600">{split.clean_sheets} {split.clean_sheets === 1 ? 'clean sheet' : 'clean sheets'} · {split.goals_for} scored · {split.goals_against} conceded</p>
                             </> : <p className="mt-2 text-sm text-gray-600">No completed {venue} fixtures.</p>}
                         </div>;
                     })}
@@ -62,9 +89,11 @@ export default function TeamAnalysis({ year, division, teamSlug, data, loading, 
                 {compareError && <ErrorMessage message={compareError} />}
                 {headToHead?.opponent && <>
                     <p className="text-xs text-gray-600">Season ending {year} · Division {division} · This season only. Form is shown oldest first. Positions are within each pool.</p>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4"><Snapshot team={headToHead.team} /><Snapshot team={headToHead.opponent} /></div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4"><Snapshot key={headToHead.team.team_slug} team={headToHead.team} /><Snapshot key={headToHead.opponent.team_slug} team={headToHead.opponent} /></div>
+                    <MetricComparison label="Head to head" sides={[headToHead.team, headToHead.opponent].map(team => ({ name: team.team_name, values: { points: team.points_per_game, scored: team.gf_per_game, conceded: team.ga_per_game } }))} />
                     <h3 className="font-semibold">Meetings this season</h3>
-                    {headToHead.meetings.length === 0 ? <p className="text-sm text-gray-600">No results between these teams this season.</p> : <ul className="divide-y">{headToHead.meetings.map((m,i) => <li key={`${m.date}-${i}`} className="py-3 flex flex-wrap justify-between gap-2 text-sm"><span>{m.date} · {m.is_home ? 'Home' : 'Away'}</span><span className="font-semibold">{m.goals_for}–{m.goals_against} ({m.result})</span></li>)}</ul>}
+                    {headToHead.meetings.length > 0 && <p className="text-sm text-gray-600">Scores and results are for {headToHead.team.team_name}.</p>}
+                    {headToHead.meetings.length === 0 ? <p className="text-sm text-gray-600">No results between these teams this season.</p> : <ul className="divide-y">{headToHead.meetings.map((m,i) => <li key={`${m.date}-${i}`} className="py-3 flex flex-wrap justify-between gap-2 text-sm"><span>{m.date} · {m.is_home ? 'Home' : 'Away'}</span><span className="flex items-center gap-3"><strong className="text-lg tabular-nums">{m.goals_for}–{m.goals_against}</strong><span className={`form-badge form-${m.result || 'unknown'}`} aria-label={m.result === 'W' ? 'Win' : m.result === 'D' ? 'Draw' : 'Loss'}>{m.result}</span></span></li>)}</ul>}
                 </>}
             </div>
         </>}
